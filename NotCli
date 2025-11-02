@@ -1,0 +1,117 @@
+import discord
+from discord.ext import commands
+import requests
+import pyttsx3
+import random, os
+
+engine = pyttsx3.init()
+
+# inicia el bot
+intents = discord.Intents.default()
+intents.message_content = True
+bot = commands.Bot(command_prefix ="!", intents=intents)
+# Proporciona al bot datos cientificos de nuestro planeta
+datas = [
+    "La capa de ozono se está recuperando. El agujero de ozono en la Antártida fue menor en 2024 en comparación con años anteriores, lo que indica una tendencia positiva hacia la recuperación completa, que se espera suceda alrededor de 2066. Este progreso se debe al Protocolo de Montreal, un acuerdo internacional que ha eliminado la mayoría de las sustancias perjudiciales para el ozono.",
+    "El calentamiento global inducido por el hombre está aumentando actualmente a un ritmo de 0,25 °C por década.",
+    "El número de especies vivas en el planeta Tierra puede oscilar entre 4 y 100 millones, pero actualmente sólo se conoce una fracción del ser — entre 1,5 y 1,8 millones.",
+    "De las 150.732 especies evaluadas, 873 se han extinguido.",
+    "La tierra tiene 4.600 millones de años.",
+    "El planeta se desplaza a 107.280 kilómetros por hora alrededor del Sol. Y rota sobre su eje a unos 1.666 kilómetros por hora en el ecuador.",
+    " La masa del planeta es 5.972 × 10^24 kg."
+
+]
+
+@bot.event
+async def on_ready():
+    print("Bot conectado")
+
+voices = engine.getProperty('voices')
+engine.setProperty('rate', 190)  #voz velocidad
+engine.setProperty('volume', 1.0)  # volumen máx
+#Introducción del bot
+@bot.command()
+async def menu(ctx):
+    menu = (
+        ":earth_americas: ¡Hola! Soy NoCli, tu noticiero climático."
+        ":white_sun_small_cloud: ¿Qué hago?"
+        "Te informo sobre el cambio climático y te doy soluciones reales para ayudar al planeta.\n"
+        "También puedo hablarte (sí, con voz :smile:) gracias a mi sintetizador"
+        ":scroll: Comandos disponibles:"
+        "!menu → Muestra este mensaje nuevamente."
+        "!noticia → Te muestro una noticia actual sobre el cambio climático."
+        "!data → Te doy un dato científico sobre el planeta."
+        "!extra → Te muestro enlaces y recursos para aprender más."
+        "!images → te muestro imágenes para alentarte y ver como el cambio climático lo es todo."
+        ":speech_balloon: Interactúa conmigo:"
+        "Escribe cualquiera de esos comandos para comenzar. :herb:"
+    )
+
+    await ctx.send(menu)
+
+engine.say("Hola, soy NoCli, tu noticiero climático. Estoy listo para informarte sobre el cambio climático,y contarte cómo puedes ayudar al planeta.")
+engine.runAndWait()
+
+@bot.command()
+async def data(ctx):
+    mensaje = random.choice(datas)
+    await ctx.send(mensaje)
+
+@bot.command()
+async def images(ctx):
+    ruta = "./imagenes"  # carpeta donde están tus imágenes
+    imagenes = []
+
+    # Recorre los archivos y agrega las imágenes
+    for archivo in os.listdir(ruta):
+        if archivo.endswith(('.png', '.jpg', '.jpeg', '.gif')):  # solo imágenes
+            imagenes.append(os.path.join(ruta, archivo))
+
+    if not imagenes:
+        await ctx.send("No se encontraron imágenes en la carpeta.")
+        return
+
+    # Elige una imagen al azar
+    imagen_aleatoria = random.choice(imagenes)
+
+    # Envía la imagen
+    await ctx.send(file=discord.File(imagen_aleatoria))
+
+
+noticias = [
+    "Aquí te dejo una noticia"
+        "https://news.un.org/es/news/topic/climate-change",
+        "https://elpais.com/noticias/cambio-climatico/",
+        "https://cambioclimatico.minae.go.cr/noticias/",
+        "https://una-editions.fr/el-cambio-climatico-y-el-territorio/"
+
+]
+   
+@bot.command()
+async def noticia(ctx):
+    mensaje = random.choice(noticias)
+    await ctx.send(mensaje)
+
+
+@bot.command()
+async def extra(ctx):
+    extra = (
+        "He aquí algunos sitios web que podrían interesarte::eyes:"
+        ":earth_africa: ONU Cambio Climático** – Información general y noticias: https://www.un.org/es/climatechange",
+        ":herb: NASA Climate** – Datos científicos y soluciones: https://climate.nasa.gov/",
+        ":bulb: WWF Cambio Climático** – Cómo afecta la biodiversidad y soluciones: https://www.wwf.org/climate",
+        ":bar_chart: IPCC** – Informes oficiales sobre cambio climático: https://www.ipcc.ch/",
+        ":seedling: Greenpeace** – Problemas y acciones para la población: https://www.greenpeace.org/international/",
+        ":recycle: Climate Solutions** – Ideas y proyectos sostenibles: https://www.climatesolutions.org/"
+    )
+    
+    await ctx.send(extra)
+
+if bot.command == extra:
+    engine.say("Te he enviado algunos enlaces útiles sobre el cambio climático. Revisa tu Discord para más información.")
+    engine.runAndWait()
+else:
+    engine.say("necesitas algo?")
+
+
+bot.run("")
